@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Raw heavy data (CSV / openFDA JSON) and >100MB Parquet
+data/bronze/
+data/silver/openfda_drug_label.parquet
+drug-label-*.json
