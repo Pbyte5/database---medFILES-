@@ -30,6 +30,11 @@ LABEL_TEXT_FIELDS = [
     "drug_interactions",
     "adverse_reactions",
     "pregnancy",
+    "nursing_mothers",
+    "geriatric_use",
+    "pediatric_use",
+    "overdosage",
+    "use_in_specific_populations",
 ]
 
 SCHEMA = pa.schema(

@@ -1,0 +1,34 @@
+{
+  "adulto_mayor_interaccion": {
+    "descripcion": "Adulto mayor con interacción contraindicada Escitalopram + Domperidona y alertas geriátricas",
+    "edad": 72,
+    "embarazo": false,
+    "cums": [
+      "19934178-1",
+      "19965794-1",
+      "19929989-1",
+      "1980020-1"
+    ]
+  },
+  "duplicidad_aines_ara2": {
+    "descripcion": "Paciente con duplicidad terapéutica (2 ARA-II + 2 AINEs)",
+    "edad": 58,
+    "embarazo": false,
+    "cums": [
+      "19929989-1",
+      "19930410-1",
+      "1980020-1",
+      "17145-1"
+    ]
+  },
+  "embarazo_teratogenia": {
+    "descripcion": "Paciente gestante con medicamentos categoría X y D en embarazo",
+    "edad": 28,
+    "embarazo": true,
+    "cums": [
+      "104739-1",
+      "19929989-1",
+      "19915411-10"
+    ]
+  }
+}

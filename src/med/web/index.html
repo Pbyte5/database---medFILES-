@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedIA · DGH + Gold &amp; MedGemma</title>
+  <style>
+    :root {
+      --bg: #f8f9fc;
+      --sidebar: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-border: rgba(99, 102, 241, 0.28);
+      --blue: #3b82f6;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 18px 48px rgba(15, 23, 42, 0.10);
+      --shadow-glow: 0 22px 60px -18px rgba(79, 70, 229, 0.22), 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 244px 1fr;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: grid-template-columns 0.2s ease;
+    }
+    body.sidebar-collapsed {
+      grid-template-columns: 0px 1fr;
+    }
+    body.sidebar-collapsed aside {
+      padding: 0;
+      border-right: none;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ---------- Sidebar (minimal hairline rail) ---------- */
+    aside {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      transition: opacity 0.18s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 2px 6px;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #4f46e5, #6366f1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .new-chat-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      text-align: left;
+    }
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-item:hover { background: rgba(17, 24, 39, 0.04); color: var(--text); }
+    .nav-item.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+    .nav-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+    .nav-pill.critica { background: var(--danger-bg); color: var(--danger); }
+    .nav-pill.precaucion { background: var(--warn-bg); color: var(--warn); }
+
+    .sidebar-section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0 6px;
+      margin-bottom: 6px;
+    }
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .recent-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .recent-btn span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .recent-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .sidebar-bottom-card {
+      margin-top: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-bottom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tag-pro {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .sidebar-bottom-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ---------- Main Stage ---------- */
+    main {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Luminous light-mode horizon arc glow behind the hero composer */
+    .ambient-top {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      background:
+        radial-gradient(62% 46% at 50% 48%, rgba(129, 140, 248, 0.24) 0%, rgba(165, 180, 252, 0.14) 38%, rgba(224, 231, 255, 0.05) 64%, rgba(248, 249, 252, 0) 80%);
+    }
+    .ambient-top::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: min(1180px, 140vw);
+      height: 620px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.94) 55%, rgba(199, 210, 254, 0.45) 78%, rgba(129, 140, 248, 0.22) 92%, transparent 100%);
+      box-shadow:
+        0 -2px 24px rgba(99, 102, 241, 0.20),
+        0 -18px 80px rgba(129, 140, 248, 0.18),
+        inset 0 2px 18px rgba(255, 255, 255, 0.95);
+      border-top: 1px solid rgba(165, 180, 252, 0.55);
+      opacity: 0.92;
+    }
+    body.chat-started .ambient-top::before {
+      opacity: 0.28;
+      top: 85%;
+      transition: opacity 0.35s ease, top 0.35s ease;
+    }
+
+    .sidebar-toggle {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .sidebar-toggle:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .topbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .patient-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+    }
+    .patient-summary-pill:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.9);
+      color: var(--text-secondary);
+    }
+    .status-pill.critica { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .status-pill.precaucion { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .status-pill.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+
+    /* Compact Live Alerts Banner (only shown when medications exist) */
+    .alerts-bar {
+      position: relative;
+      z-index: 2;
+      margin: 0 24px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      max-height: 24vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-xs);
+      display: none;
+    }
+    .alerts-bar.visible { display: block; }
+    .alerts-summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+    .alerts-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .alert-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 12.5px; }
+    .alert-item {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: #78350f;
+      line-height: 1.45;
+    }
+    .alert-item.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+    .alert-item.ok {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: #14532d;
+    }
+
+    /* Views */
+    .view {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view.active { display: flex; }
+
+    /* ---------- Hero Welcome (minimalist light-mode horizon aesthetic) ---------- */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 24px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-wrap {
+      margin: auto;
+      max-width: 760px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 12px 48px;
+      gap: 18px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-wrap.hidden { display: none; }
+
+    .hero-title {
+      font-size: clamp(34px, 4.4vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--text);
+    }
+    .hero-subtitle {
+      font-size: 15.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin: -6px 0 8px;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    /* Glassmorphic tall composer (hero) */
+    .ruixen-composer {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(99, 102, 241, 0.20);
+      border-radius: 20px;
+      padding: 14px 14px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-glow);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .ruixen-composer:focus-within {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(99, 102, 241, 0.42);
+      box-shadow: 0 24px 68px -18px rgba(79, 70, 229, 0.28), 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .ruixen-composer textarea {
+      width: 100%;
+      min-height: 54px;
+      max-height: 180px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text);
+      padding: 2px 0;
+    }
+    .ruixen-composer textarea::placeholder { color: var(--subtle); }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .composer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .icon-action {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .icon-action:hover {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* Compact single-line composer (bottom active chat) */
+    .pill-composer {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 8px 8px 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .pill-composer:focus-within {
+      border-color: rgba(99, 102, 241, 0.45);
+      box-shadow: 0 10px 28px -8px rgba(79, 70, 229, 0.18);
+    }
+    .pill-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .pill-composer input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text);
+      padding: 6px 0;
+    }
+    .pill-composer input::placeholder { color: var(--subtle); }
+    .pill-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-toggle {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .chip-toggle:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip-toggle.on {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .send-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(99, 102, 241, 0.20);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+    }
+    .send-circle:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .send-circle:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Minimal quick-action pills below hero composer */
+    .quick-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      max-width: 680px;
+      margin-top: 6px;
+    }
+    .quick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .quick-pill svg { color: var(--muted); flex-shrink: 0; transition: color 0.15s; }
+    .quick-pill:hover {
+      background: #ffffff;
+      border-color: var(--accent-border);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .quick-pill:hover svg { color: var(--accent); }
+
+    /* Active Conversation Thread */
+    .chat-thread {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg-wrap { display: flex; flex-direction: column; gap: 8px; max-width: 92%; }
+    .msg-wrap.user { align-self: flex-end; }
+    .msg-wrap.bot, .msg-wrap.meta { align-self: flex-start; width: 100%; }
+    .msg {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      background: var(--text);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+    .msg.bot {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+    .msg.meta {
+      background: var(--sidebar);
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .bottom-composer-bar {
+      padding: 10px 24px 16px;
+      display: none;
+      justify-content: center;
+      background: linear-gradient(to top, rgba(248, 249, 252, 1) 70%, rgba(248, 249, 252, 0));
+    }
+    .bottom-composer-bar.visible { display: flex; }
+
+    /* ChatGPT / Gemini style Verified Sources */
+    .sources-box {
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .sources-title {
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 8px;
+    }
+    .source-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      box-shadow: var(--shadow-xs);
+    }
+    .source-card strong { display: block; font-size: 12px; color: var(--text); }
+    .source-card .sub { color: var(--muted); font-size: 11px; margin: 2px 0 7px; }
+    .source-links { display: flex; flex-wrap: wrap; gap: 5px; }
+    .src-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      cursor: pointer;
+    }
+    .src-link:hover { background: #e0f2fe; }
+    .src-link.fda { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .src-link.fda:hover { background: #ffedd5; }
+    .src-link.local { background: var(--surface-soft); color: var(--text-secondary); border-color: var(--border); }
+    .src-link.local:hover { background: #e5e7eb; }
+
+    /* Verbatim citations & inline redirect bubbles */
+    .cite-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      vertical-align: middle;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-decoration: none;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cite-bubble:hover { background: #e0f2fe; }
+    .cite-bubble.fda { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .cite-bubble.fda:hover { background: #ffedd5; }
+    .cite-bubble.local { background: var(--surface-soft); color: var(--text-secondary); border-color: var(--border); }
+    .cite-bubble.local:hover { background: #e5e7eb; }
+    .citations-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .citations-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .citations-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .citation-item {
+      border-left: 2px solid #bae6fd;
+      padding-left: 9px;
+    }
+    .citation-item.fda { border-left-color: #fed7aa; }
+    .citation-head {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+    .citation-quote-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .citation-quote {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.45;
+      margin: 0;
+      flex: 1 1 220px;
+    }
+    .toggle-more-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      margin-left: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .toggle-more-btn:hover { text-decoration: underline; }
+    details.collapsible-panel > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    details.collapsible-panel > summary::-webkit-details-marker { display: none; }
+    details.collapsible-panel > summary .summary-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    details.collapsible-panel[open] > summary .summary-hint::after { content: "Ocultar"; }
+    details.collapsible-panel:not([open]) > summary .summary-hint::after { content: "Desplegar"; }
+    details.collapsible-panel[open] > summary { margin-bottom: 8px; }
+
+    /* Two-step DCI + Presentation picker */
+    .search-mode-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .pres-picker {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .pres-picker.visible { display: block; }
+    .pres-picker-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .pres-picker-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .pres-picker-row select {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .pres-suggest-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .pres-suggest-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .pres-suggest-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pres-suggest-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .pres-suggest-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    /* ---------- DGH Simulator View ---------- */
+    .dgh-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .dgh-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .field-label { font-size: 11.5px; font-weight: 500; color: var(--muted); display: block; margin-bottom: 4px; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #94a3b8;
+    }
+    .btn {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-ok { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .dgh-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-xs);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--sidebar); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Search autocomplete */
+    .search-wrap { position: relative; }
+    .search-results {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      z-index: 30;
+      display: none;
+    }
+    .search-item {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .search-item:hover { background: var(--sidebar); }
+    .search-item small { color: var(--muted); display: block; margin-top: 2px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #92400e; }
+    .chip.danger { background: var(--danger-bg); border-color: var(--danger-border); color: #991b1b; }
+    .chip button { background: none; border: none; color: inherit; cursor: pointer; font-weight: 700; padding: 0; font-size: 14px; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .preset-btn {
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* ---------- Slide-over Drawer for Patient Profile & Antecedentes ---------- */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.25);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 950;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 420px;
+      max-width: 100vw;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      height: 100vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: -12px 0 40px rgba(17, 24, 39, 0.12);
+    }
+    .drawer h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ---------- Light Floating DGH Toasts ---------- */
+    .toast-stack {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-md);
+      animation: slideIn 0.2s ease-out;
+    }
+    .toast.critica { border-left-color: var(--danger); background: #fffafa; }
+    .toast.ok { border-left-color: var(--ok); background: #f9fefb; }
+    .toast-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .toast-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .toast-actions { display: flex; gap: 8px; margin-top: 8px; }
+    @keyframes slideIn {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.35);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 740px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-section {
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 920px) {
+      body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; overflow: auto; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); }
+      .starter-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9" opacity="0.35"/></svg>
+      </div>
+      <span class="brand-title">MedIA · Clínico</span>
+    </div>
+
+    <button class="new-chat-btn" onclick="resetAll()">
+      <span>+</span> Nueva consulta
+    </button>
+
+    <nav class="nav-list">
+      <button id="nav-chat" class="nav-item active" onclick="switchTab('chat')">
+        <span class="nav-item-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Chat Clínico
+        </span>
+      </button>
+      <button id="nav-dgh" class="nav-item" onclick="switchTab('dgh')">
+        <span class="nav-item-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Dinámica Gerencial
+        </span>
+        <span id="nav-dgh-badge" class="nav-pill">0</span>
+      </button>
+      <button class="nav-item" onclick="openDrawer()">
+        <span class="nav-item-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Perfil y Antecedentes
+        </span>
+        <span id="nav-ant-badge" class="nav-pill">0</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('dgh'); document.getElementById('dgh-log-card').scrollIntoView({behavior:'smooth'});">
+        <span class="nav-item-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Bitácora DGH
+        </span>
+      </button>
+    </nav>
+
+    <div>
+      <div class="sidebar-section-label">Casos clínicos de prueba</div>
+      <div id="cases-presets" class="recent-list"></div>
+    </div>
+
+    <div class="sidebar-bottom-card">
+      <div class="sidebar-bottom-head">
+        <span>Gold + MedGemma</span>
+        <span class="tag-pro">4B LOCAL</span>
+      </div>
+      <div id="sidebar-patient-summary" class="sidebar-bottom-meta">
+        Sin antecedentes ni medicamentos cargados.
+      </div>
+      <button class="btn-ghost" style="width:100%;" onclick="openDrawer()">Editar perfil y alergias</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="ambient-top"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" title="Mostrar u ocultar barra lateral" aria-label="Alternar barra lateral">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <button class="patient-summary-pill" onclick="openDrawer()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="topbar-patient-text">Paciente: sin configurar</span>
+        </button>
+      </div>
+      <span id="dgh-status-pill" class="status-pill ok">Gold conectado · 163k presentaciones</span>
+    </header>
+
+    <section id="alerts-bar" class="alerts-bar">
+      <div class="alerts-summary">
+        <div id="alerts-badges" class="alerts-badges"></div>
+        <button class="btn-ghost" style="padding:3px 8px;font-size:11px;" onclick="switchTab('dgh')">Ver orden DGH</button>
+      </div>
+      <div id="alerts-list" class="alert-list"></div>
+    </section>
+
+    <!-- VIEW 1: CHAT CLÍNICO + MEDGEMMA -->
+    <section id="view-chat" class="view active">
+      <div id="chat-scroll" class="chat-scroll">
+        <div id="hero-wrap" class="hero-wrap">
+          <h1 class="hero-title">MedIA</h1>
+          <p class="hero-subtitle">Audita fórmulas por principio activo con citas verificadas — escribe tu consulta abajo.</p>
+
+          <form class="ruixen-composer" onsubmit="sendChat(event, 'hero')">
+            <textarea id="chat-input-hero" rows="2" placeholder="Escribe un principio activo, fórmula o pregunta clínica..." onkeydown="handleHeroKeydown(event)"></textarea>
+            <div class="composer-footer">
+              <div class="composer-left">
+                <button type="button" class="icon-action" onclick="openDrawer()" title="Configurar paciente, antecedentes y alergias" aria-label="Perfil clínico">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <button id="ai-toggle-hero" type="button" class="chip-toggle on" onclick="toggleAi()">MedGemma: ON</button>
+                <button id="mode-toggle-hero" type="button" class="chip-toggle" onclick="toggleMode()">Auditoría</button>
+              </div>
+              <button class="send-circle" type="submit" title="Enviar" aria-label="Enviar consulta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </form>
+
+          <div class="quick-pills-wrap">
+            <button type="button" class="quick-pill" onclick="runStarterCase('adulto_mayor_interaccion')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Validar Interacción</span>
+            </button>
+            <button type="button" class="quick-pill" onclick="runStarterCase('embarazo_teratogenia')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>Embarazo y Teratogenia</span>
+            </button>
+            <button type="button" class="quick-pill" onclick="runStarterCase('duplicidad_aines_ara2')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span>Duplicidad AINE / ARA-II</span>
+            </button>
+            <button type="button" class="quick-pill" onclick="switchTab('dgh')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Simular Orden DGH</span>
+            </button>
+            <button type="button" class="quick-pill" onclick="openDrawer()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Perfil y Alergias</span>
+            </button>
+            <button type="button" class="quick-pill" onclick="switchTab('dgh'); setSearchMode('dci'); document.getElementById('med-search-dgh').focus();">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Buscar Principio Activo</span>
+            </button>
+            <button type="button" class="quick-pill" onclick="switchTab('dgh'); document.getElementById('dgh-log-card').scrollIntoView({behavior:'smooth'});">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Bitácora DGH</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="chat-box" class="chat-thread"></div>
+      </div>
+
+      <div id="bottom-composer-bar" class="bottom-composer-bar">
+        <form class="pill-composer" onsubmit="sendChat(event, 'bottom')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="pill-divider"></span>
+          <input id="chat-input-bottom" type="text" placeholder="Haz una pregunta clínica de seguimiento..." autocomplete="off" />
+          <div class="pill-controls">
+            <button id="ai-toggle-bottom" type="button" class="chip-toggle on" onclick="toggleAi()">MedGemma: ON</button>
+            <button id="mode-toggle-bottom" type="button" class="chip-toggle" onclick="toggleMode()">Auditoría</button>
+            <button id="send-btn-bottom" class="send-circle" type="submit" title="Enviar" aria-label="Enviar consulta">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DINÁMICA GERENCIAL HOSPITALARIA (SIMULADOR) -->
+    <section id="view-dgh" class="view">
+      <div class="dgh-body">
+        <div class="panel-card dgh-grid">
+          <div>
+            <span class="field-label">Paciente simulado</span>
+            <input id="dgh-paciente" type="text" value="Carlos Alberto Mendoza" />
+          </div>
+          <div>
+            <span class="field-label">Documento</span>
+            <input id="dgh-doc" type="text" value="CC 79.412.880" />
+          </div>
+          <div>
+            <span class="field-label">Servicio / Ámbito</span>
+            <select id="dgh-servicio">
+              <option>Urgencias</option>
+              <option>Hospitalización</option>
+              <option>Consulta Externa</option>
+              <option>UCI Adultos</option>
+            </select>
+          </div>
+          <div>
+            <span class="field-label">Médico tratante</span>
+            <input id="dgh-medico" type="text" value="Dra. Laura Gómez" />
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong style="font-size:14px;">Agregar medicamento a la orden médica DGH</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-ghost" onclick="openDrawer()">Antecedentes y Alergias</button>
+              <button class="btn-ghost" onclick="askAiFromDgh()">Consultar con MedGemma</button>
+              <button class="btn btn-ok" onclick="signDghOrder()">Firmar y Enviar Orden</button>
+            </div>
+          </div>
+          <div class="search-mode-bar">
+            <button type="button" class="mode-pill active" data-search-mode="dci" onclick="setSearchMode('dci')">Principio activo (DCI)</button>
+            <button type="button" class="mode-pill" data-search-mode="cum" onclick="setSearchMode('cum')">Marca / CUM</button>
+          </div>
+          <div class="search-wrap">
+            <input id="med-search-dgh" type="text" placeholder="Buscar principio activo (DCI) o ATC (ej: acetaminofen, talidomida, N02BE01)..." oninput="searchMeds(this.value, 'dgh')" />
+            <div id="search-results-dgh" class="search-results"></div>
+          </div>
+          <div id="pres-picker-dgh" class="pres-picker">
+            <div class="pres-picker-head">
+              <span id="pres-title-dgh"><strong>Principio activo</strong></span>
+              <button type="button" class="btn-ghost" style="padding:2px 8px;font-size:11px;" onclick="clearSelectedDci('dgh')">Cambiar</button>
+            </div>
+            <div class="pres-picker-row">
+              <select id="pres-select-dgh"></select>
+              <button type="button" class="btn btn-ok" onclick="confirmPresentation('dgh')">Agregar presentación</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dgh-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ATC</th>
+                <th>Principio activo (DCI) y Presentación</th>
+                <th>Trazabilidad</th>
+                <th>Posología</th>
+                <th>Fichas y Fuentes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="dgh-tbody">
+              <tr><td colspan="6" style="color:var(--muted);">Agrega medicamentos arriba o elige un caso clínico en la barra izquierda para simular la orden médica en Dinámica Gerencial.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="dgh-log-card" class="panel-card">
+          <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Bitácora de órdenes firmadas en DGH</strong>
+          <div id="dgh-log" class="alert-list" style="color:var(--muted);">Ninguna orden firmada en esta sesión aún.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Drawer: Perfil, Antecedentes, Alergias y Medicamentos -->
+  <div id="profile-drawer" class="drawer-backdrop" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>Perfil clínico del paciente</h2>
+        <button class="btn-ghost" onclick="closeDrawer()">Listo</button>
+      </div>
+
+      <div class="panel-card">
+        <span class="field-label">Edad (años)</span>
+        <input id="edad" type="number" min="0" max="120" placeholder="Ej: 72" onchange="onClinicalChange('perfil')" />
+        <div class="checks">
+          <label><input id="embarazo" type="checkbox" onchange="onClinicalChange('perfil')" /> Embarazo</label>
+          <label><input id="lactancia" type="checkbox" onchange="onClinicalChange('perfil')" /> Lactancia</label>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <span class="field-label">Antecedentes médicos</span>
+        <div style="display:flex;gap:8px;">
+          <input id="ant-input" type="text" placeholder="Ej: hipertensión, úlcera, renal..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAntecedente();}" />
+          <button class="btn-ghost" onclick="addAntecedente()">Agregar</button>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="addAntecedente('Hipertensión')">+ Hipertensión</button>
+          <button class="preset-btn" onclick="addAntecedente('Úlcera péptica')">+ Úlcera péptica</button>
+          <button class="preset-btn" onclick="addAntecedente('Insuficiencia renal')">+ Insuf. renal</button>
+          <button class="preset-btn" onclick="addAntecedente('Insuficiencia cardiaca')">+ Insuf. cardiaca</button>
+          <button class="preset-btn" onclick="addAntecedente('Asma')">+ Asma</button>
+          <button class="preset-btn" onclick="addAntecedente('Diabetes')">+ Diabetes</button>
+          <button class="preset-btn" onclick="addAntecedente('Hepatopatía')">+ Hepatopatía</button>
+        </div>
+        <div id="ant-chips" class="chips"></div>
+      </div>
+
+      <div class="panel-card">
+        <span class="field-label">Alergias conocidas</span>
+        <div style="display:flex;gap:8px;">
+          <input id="alergia-input" type="text" placeholder="Ej: AINEs, Penicilina, Sulfas..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAlergia();}" />
+          <button class="btn-ghost" onclick="addAlergia()">Agregar</button>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" onclick="addAlergia('AINEs')">+ AINEs</button>
+          <button class="preset-btn" onclick="addAlergia('Penicilina')">+ Penicilina</button>
+          <button class="preset-btn" onclick="addAlergia('Sulfas')">+ Sulfas</button>
+        </div>
+        <div id="alergia-chips" class="chips"></div>
+      </div>
+
+      <div class="panel-card">
+        <span class="field-label">Fórmula médica</span>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Los medicamentos de la orden se agregan únicamente desde Dinámica Gerencial.</div>
+        <button type="button" class="btn-ghost" style="width:100%;" onclick="closeDrawer(); switchTab('dgh');">Ir a Dinámica Gerencial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating DGH Notification Stack -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- Modal: DGH Critical Safety Gate -->
+  <div id="dgh-modal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;color:var(--danger);font-size:16px;">Alerta de Seguridad Clínica — Dinámica Gerencial</h2>
+        <button class="btn-ghost" onclick="closeModal('dgh-modal')">Cerrar</button>
+      </div>
+      <div id="dgh-modal-body" class="alert-list"></div>
+      <div>
+        <span class="field-label">Justificación médica obligatoria para continuar con esta orden crítica:</span>
+        <textarea id="dgh-justificacion" rows="3" placeholder="Ej: Paciente monitorizado con ECG seriado, se requiere valoración por medicina interna..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-ghost" onclick="closeModal('dgh-modal')">Modificar fórmula</button>
+        <button class="btn btn-danger" onclick="confirmSignedOrder()">Firmar bajo justificación</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      cums: [],
+      antecedentes: [],
+      alergias: [],
+      history: [],
+      useAi: true,
+      mode: "auditoria",
+      searchMode: "dci",
+      lastAnalysis: null,
+      lastDghReport: null,
+    };
+    let searchTimer = null;
+    let lastSearchResults = [];
+    let selectedDci = { dgh: null, drawer: null };
+    let dciPresentations = { dgh: [], drawer: [] };
+    let casesCache = {};
+
+    function switchTab(tab) {
+      document.getElementById("nav-chat").classList.toggle("active", tab === "chat");
+      document.getElementById("nav-dgh").classList.toggle("active", tab === "dgh");
+      document.getElementById("view-chat").classList.toggle("active", tab === "chat");
+      document.getElementById("view-dgh").classList.toggle("active", tab === "dgh");
+    }
+
+    function openDrawer() { document.getElementById("profile-drawer").classList.add("open"); }
+    function closeDrawer() { document.getElementById("profile-drawer").classList.remove("open"); }
+
+    function toggleAi() {
+      state.useAi = !state.useAi;
+      for (const id of ["ai-toggle-hero", "ai-toggle-bottom"]) {
+        const el = document.getElementById(id);
+        el.textContent = state.useAi ? "MedGemma: ON" : "Solo Reglas";
+        el.classList.toggle("on", state.useAi);
+      }
+    }
+
+    function toggleMode() {
+      state.mode = state.mode === "auditoria" ? "paciente" : "auditoria";
+      const label = state.mode === "auditoria" ? "Auditoría" : "Paciente";
+      document.getElementById("mode-toggle-hero").textContent = label;
+      document.getElementById("mode-toggle-bottom").textContent = label;
+    }
+
+    function getPatientPayload() {
+      const edadVal = document.getElementById("edad").value.trim();
+      return {
+        edad: edadVal === "" ? null : parseInt(edadVal, 10),
+        embarazo: document.getElementById("embarazo").checked,
+        lactancia: document.getElementById("lactancia").checked,
+        alergias: state.alergias,
+        antecedentes: state.antecedentes,
+      };
+    }
+
+    function updatePatientSummaries() {
+      const p = getPatientPayload();
+      const parts = [];
+      if (p.edad !== null) parts.push(`${p.edad} años`);
+      if (p.embarazo) parts.push("Embarazo");
+      if (p.lactancia) parts.push("Lactancia");
+      if (p.antecedentes.length) parts.push(`${p.antecedentes.length} antecedente(s)`);
+      if (p.alergias.length) parts.push(`${p.alergias.length} alergia(s)`);
+      if (state.cums.length) parts.push(`${state.cums.length} fármaco(s)`);
+
+      document.getElementById("topbar-patient-text").textContent = parts.length
+        ? `Paciente: ${parts.join(" · ")}`
+        : "Paciente: sin configurar · + Agregar antecedentes";
+
+      document.getElementById("sidebar-patient-summary").textContent = parts.length
+        ? parts.join(" · ")
+        : "Sin antecedentes ni medicamentos cargados.";
+
+      document.getElementById("nav-ant-badge").textContent = String(p.antecedentes.length + p.alergias.length);
+      document.getElementById("nav-dgh-badge").textContent = String(state.cums.length);
+    }
+
+    function renderChips() {
+      document.getElementById("ant-chips").innerHTML = state.antecedentes.map((a, i) =>
+        `<span class="chip warn">${escapeHtml(a)} <button onclick="removeAnt(${i})">×</button></span>`
+      ).join("");
+
+      document.getElementById("alergia-chips").innerHTML = state.alergias.map((a, i) =>
+        `<span class="chip danger">${escapeHtml(a)} <button onclick="removeAl(${i})">×</button></span>`
+      ).join("");
+
+      updatePatientSummaries();
+    }
+
+    function addAntecedente(val) {
+      const input = document.getElementById("ant-input");
+      const text = (val ?? input.value).trim();
+      if (!text || state.antecedentes.includes(text)) return;
+      state.antecedentes.push(text);
+      if (val === undefined) input.value = "";
+      renderChips();
+      onClinicalChange("antecedente");
+    }
+    function removeAnt(idx) { state.antecedentes.splice(idx, 1); renderChips(); onClinicalChange("antecedente"); }
+
+    function addAlergia(val) {
+      const input = document.getElementById("alergia-input");
+      const text = (val ?? input.value).trim();
+      if (!text || state.alergias.includes(text)) return;
+      state.alergias.push(text);
+      if (val === undefined) input.value = "";
+      renderChips();
+      onClinicalChange("alergia");
+    }
+    function removeAl(idx) { state.alergias.splice(idx, 1); renderChips(); onClinicalChange("alergia"); }
+
+    function setSearchMode(mode) {
+      state.searchMode = mode === "cum" ? "cum" : "dci";
+      document.querySelectorAll("[data-search-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.searchMode === state.searchMode);
+      });
+      const ph = state.searchMode === "dci"
+        ? "Buscar principio activo (DCI) o ATC (ej: acetaminofen, talidomida, N02BE01)..."
+        : "Buscar por marca comercial o CUM...";
+      const dghInput = document.getElementById("med-search-dgh");
+      if (dghInput) {
+        dghInput.placeholder = ph;
+        dghInput.value = "";
+      }
+      const dghBox = document.getElementById("search-results-dgh");
+      if (dghBox) dghBox.style.display = "none";
+      clearSelectedDci("dgh");
+      renderChips();
+      onClinicalChange("modo_busqueda");
+    }
+
+    function clearSelectedDci(target) {
+      selectedDci[target] = null;
+      dciPresentations[target] = [];
+      const picker = document.getElementById("pres-picker-dgh");
+      if (picker) picker.classList.remove("visible");
+    }
+
+    async function selectDciByIdx(idx, target) {
+      const item = lastSearchResults[idx];
+      if (!item) return;
+      selectedDci[target] = item;
+      const box = document.getElementById("search-results-dgh");
+      if (box) box.style.display = "none";
+      const input = document.getElementById("med-search-dgh");
+      if (input) input.value = item.principioactivo;
+
+      const qs = new URLSearchParams({ atc: item.atc || "", principio: item.principioactivo || "" });
+      const res = await fetch(`/api/presentaciones?${qs.toString()}`);
+      const data = await res.json();
+      const presentations = data.presentations || [];
+      dciPresentations[target] = presentations;
+
+      const titleEl = document.getElementById("pres-title-dgh");
+      if (titleEl) {
+        titleEl.innerHTML = `<strong>${escapeHtml(item.principioactivo)}</strong> <span style="color:var(--muted);">· ATC ${escapeHtml(item.atc || "N/A")} · elige la presentación</span>`;
+      }
+
+      const selectEl = document.getElementById("pres-select-dgh");
+      if (selectEl) {
+        if (!presentations.length) {
+          selectEl.innerHTML = `<option value="">Sin presentaciones vigentes disponibles</option>`;
+        } else {
+          selectEl.innerHTML = presentations.map((p, i) => {
+            const marcaTxt = p.num_marcas > 1 ? ` (${p.num_marcas} marcas vigentes)` : "";
+            return `<option value="${i}">${escapeHtml(p.label + marcaTxt)}</option>`;
+          }).join("");
+        }
+      }
+      const picker = document.getElementById("pres-picker-dgh");
+      if (picker) picker.classList.add("visible");
+    }
+
+    function confirmPresentation(target) {
+      const selectEl = document.getElementById("pres-select-dgh");
+      if (!selectEl) return;
+      const idx = parseInt(selectEl.value, 10);
+      const pres = dciPresentations[target][idx];
+      if (!pres) return;
+      if (!state.cums.some(x => x.cum === pres.cum)) {
+        state.cums.push({
+          cum: pres.cum,
+          producto: pres.principioactivo || pres.label,
+          principioactivo: pres.principioactivo,
+          presentacion: `${pres.formafarmaceutica} · ${pres.viaadministracion}`,
+          atc: pres.atc,
+          posologia: "1 cada 12h",
+        });
+      }
+      clearSelectedDci(target);
+      const input = document.getElementById("med-search-dgh");
+      if (input) input.value = "";
+      renderChips();
+      onClinicalChange("medicamento");
+    }
+
+    function addMedByIdx(idx) {
+      const item = lastSearchResults[idx];
+      if (!item) return;
+      if (!state.cums.some(x => x.cum === item.cum)) {
+        state.cums.push({ cum: item.cum, producto: item.producto, atc: item.atc, posologia: "1 cada 12h" });
+      }
+      const box = document.getElementById("search-results-dgh");
+      if (box) box.style.display = "none";
+      const input = document.getElementById("med-search-dgh");
+      if (input) input.value = "";
+      renderChips();
+      onClinicalChange("medicamento");
+    }
+    function removeMed(idx) { state.cums.splice(idx, 1); renderChips(); onClinicalChange("medicamento"); }
+
+    function searchMeds(q, target) {
+      clearTimeout(searchTimer);
+      const box = document.getElementById("search-results-dgh");
+      if (!box) return;
+      if (q.trim().length < 2) { box.style.display = "none"; return; }
+      const isDci = state.searchMode === "dci";
+      searchTimer = setTimeout(async () => {
+        const endpoint = isDci ? "/api/principios" : "/api/search";
+        const res = await fetch(`${endpoint}?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        lastSearchResults = data.results || [];
+        if (!lastSearchResults.length) {
+          box.innerHTML = `<div class="search-item"><small>Sin resultados vigentes</small></div>`;
+        } else if (isDci) {
+          box.innerHTML = lastSearchResults.map((r, i) =>
+            `<div class="search-item" onclick="selectDciByIdx(${i}, '${target}')">
+              <strong>${escapeHtml(r.principioactivo)}</strong> <span style="color:var(--muted);font-size:11px;">ATC ${escapeHtml(r.atc)}</span>
+              <small>${escapeHtml(r.descripcionatc)} · ${escapeHtml(r.num_presentaciones)} presentación(es) vigente(s)</small>
+            </div>`
+          ).join("");
+        } else {
+          box.innerHTML = lastSearchResults.map((r, i) =>
+            `<div class="search-item" onclick="addMedByIdx(${i})">
+              <strong>${escapeHtml(r.producto)}</strong> (${escapeHtml(r.cum)})
+              <small>${escapeHtml(r.composicion)} · ATC ${escapeHtml(r.atc)}</small>
+            </div>`
+          ).join("");
+        }
+        box.style.display = "block";
+      }, 180);
+    }
+
+    async function onClinicalChange(triggerSource) {
+      updatePatientSummaries();
+      const res = await fetch("/api/dgh/validar-orden", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cums: state.cums.map(m => m.cum),
+          patient: getPatientPayload(),
+          prefer_dci: state.searchMode === "dci",
+        }),
+      });
+      const report = await res.json();
+      state.lastAnalysis = report.analysis;
+      state.lastDghReport = report;
+      renderAnalysis(report.analysis);
+      renderDghTable(report.analysis);
+      updateNavBadge(report);
+      if (state.cums.length > 0) {
+        showDghNotification(report, triggerSource);
+      }
+    }
+
+    function updateNavBadge(report) {
+      const badge = document.getElementById("nav-dgh-badge");
+      badge.textContent = String(state.cums.length);
+      badge.className = "nav-pill";
+      if (report && state.cums.length > 0) {
+        if (report.nivel === "CRITICA") badge.classList.add("critica");
+        else if (report.nivel === "PRECAUCION") badge.classList.add("precaucion");
+      }
+    }
+
+    function renderDghTable(a) {
+      const tbody = document.getElementById("dgh-tbody");
+      if (!a || !a.medicamentos.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Agrega medicamentos arriba o elige un caso clínico en la barra izquierda para simular la orden médica en Dinámica Gerencial.</td></tr>`;
+        return;
+      }
+
+      const criticalCums = new Set();
+      for (const al of a.alertas_alergias) criticalCums.add(al.medicamento);
+      for (const it of a.interacciones) { criticalCums.add(it.medicamento_a); criticalCums.add(it.medicamento_b); }
+      for (const e of a.alertas_embarazo) criticalCums.add(e.medicamento);
+
+      tbody.innerHTML = a.medicamentos.map((m, idx) => {
+        const label = m.label || `${m.producto} (${m.cum})`;
+        const isCrit = criticalCums.has(label);
+        const pos = state.cums[idx]?.posologia || "1 cada 12h";
+        const links = buildLinkPills(m);
+        const primaryTitle = m.prefer_dci ? (m.principioactivo || m.producto) : m.producto;
+        const presDetail = m.formafarmaceutica
+          ? `${m.formafarmaceutica} · ${m.viaadministracion} · ${m.composicion_detalle}`
+          : `${m.composicion_detalle} · ${m.viaadministracion}`;
+        const traceText = m.prefer_dci
+          ? `<small style="color:var(--muted);">Ref. farmacia: ${escapeHtml(m.cum)}</small>`
+          : `<strong>${escapeHtml(m.cum)}</strong><br><small style="color:var(--muted);">${escapeHtml(m.registrosanitario || "")}</small>`;
+        return `<tr>
+          <td><strong>${escapeHtml(m.atc || "N/A")}</strong></td>
+          <td>
+            <strong>${escapeHtml(primaryTitle)}</strong>
+            ${isCrit ? '<span class="badge badge-danger" style="margin-left:6px;">ALERTA CRÍTICA</span>' : ''}
+            <br><small style="color:var(--muted);">${escapeHtml(presDetail)}</small>
+          </td>
+          <td>${traceText}</td>
+          <td><input type="text" value="${escapeHtml(pos)}" onchange="updatePosologia(${idx}, this.value)" style="min-width:120px;" /></td>
+          <td><div class="source-links">${links}</div></td>
+          <td><button class="btn-ghost" onclick="removeMed(${idx})">Quitar</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function updatePosologia(idx, val) {
+      if (state.cums[idx]) state.cums[idx].posologia = val;
+    }
+
+    function buildLinkPills(medOrSource) {
+      const pills = [];
+      const fictec = medOrSource.url_fictec_cima || medOrSource.enlaces?.find(e => e.label.includes("Ficha"))?.url;
+      const prosp = medOrSource.url_prosp_cima || medOrSource.enlaces?.find(e => e.label.includes("Prospecto"))?.url;
+      const fda = medOrSource.url_fda_dailymed || medOrSource.enlaces?.find(e => e.label.includes("DailyMed"))?.url;
+
+      if (fictec) pills.push(`<a class="src-link" href="${escapeHtml(fictec)}" target="_blank" rel="noopener noreferrer">Ficha CIMA (PDF)</a>`);
+      if (prosp) pills.push(`<a class="src-link" href="${escapeHtml(prosp)}" target="_blank" rel="noopener noreferrer">Prospecto CIMA</a>`);
+      if (fda) pills.push(`<a class="src-link fda" href="${escapeHtml(fda)}" target="_blank" rel="noopener noreferrer">Etiqueta FDA</a>`);
+      return pills.join("") || `<span style="color:var(--muted);font-size:11px;">Solo INVIMA</span>`;
+    }
+
+    function showDghNotification(report, triggerSource) {
+      const stack = document.getElementById("toast-stack");
+      const toast = document.createElement("div");
+      const nivel = report.nivel;
+      const cls = nivel === "CRITICA" ? "critica" : (nivel === "OK" ? "ok" : "");
+      toast.className = `toast ${cls}`;
+
+      const pill = document.getElementById("dgh-status-pill");
+      pill.className = `status-pill ${nivel === "CRITICA" ? "critica" : (nivel === "PRECAUCION" ? "precaucion" : "ok")}`;
+      pill.textContent = nivel === "CRITICA" ? `DGH: ${report.criticas} alerta(s) crítica(s)` : (nivel === "PRECAUCION" ? `DGH: ${report.total_alertas} precaución(es)` : "DGH: Orden sin alertas");
+
+      let headline = "Orden validada en Dinámica Gerencial";
+      let body = "Sin interacciones ni contraindicaciones detectadas.";
+      if (report.notificaciones.length) {
+        const top = report.notificaciones[0];
+        headline = `DGH ${nivel}: ${top.categoria}`;
+        body = `<strong>${escapeHtml(top.titulo)}</strong><br>${escapeHtml(top.mensaje)}`;
+        if (report.total_alertas > 1) {
+          body += `<br><small style="color:var(--muted);">+${report.total_alertas - 1} alerta(s) adicional(es) al actualizar ${escapeHtml(triggerSource)}.</small>`;
+        }
+      }
+
+      toast.innerHTML = `
+        <div class="toast-head">
+          <span>${escapeHtml(headline)}</span>
+          <button class="btn-ghost" style="padding:1px 6px;" onclick="this.closest('.toast').remove()">×</button>
+        </div>
+        <div class="toast-body">${body}</div>
+        <div class="toast-actions">
+          <button class="btn-ghost" onclick="askAiFromDgh(); this.closest('.toast').remove();">Explicar con MedGemma</button>
+        </div>
+      `;
+      stack.prepend(toast);
+      while (stack.children.length > 3) stack.lastChild.remove();
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 9000);
+    }
+
+    function signDghOrder() {
+      if (!state.cums.length) {
+        alert("Agrega al menos un medicamento a la orden médica.");
+        return;
+      }
+      const report = state.lastDghReport;
+      if (report && report.requiere_justificacion) {
+        const box = document.getElementById("dgh-modal-body");
+        box.innerHTML = report.notificaciones
+          .filter(n => n.severidad === "CRITICA")
+          .map(n => `<div class="alert-item danger"><strong>${escapeHtml(n.categoria)}:</strong> ${escapeHtml(n.titulo)}<br>${escapeHtml(n.mensaje)}<br><em>${escapeHtml(n.accion)}</em></div>`)
+          .join("");
+        document.getElementById("dgh-modal").classList.add("open");
+        return;
+      }
+      recordSignedOrder("");
+    }
+
+    function confirmSignedOrder() {
+      const just = document.getElementById("dgh-justificacion").value.trim();
+      if (!just) {
+        alert("Ingresa una justificación clínica para firmar una orden con alertas críticas.");
+        return;
+      }
+      closeModal("dgh-modal");
+      document.getElementById("dgh-justificacion").value = "";
+      recordSignedOrder(just);
+    }
+
+    function renderSignedOrderEntry(orden) {
+      const nivel = orden.nivel || "OK";
+      const cls = nivel === "CRITICA" ? "danger" : (nivel === "OK" ? "ok" : "");
+      const meds = (orden.items || []).map(it => it.label || it.cum).join(", ") || (orden.cums || []).join(", ");
+      const entry = document.createElement("div");
+      entry.className = `alert-item ${cls}`;
+      const ts = orden.created_at ? new Date(orden.created_at).toLocaleString() : new Date().toLocaleTimeString();
+      const idTag = orden.id ? `#${orden.id} · ` : "";
+      entry.innerHTML = `<strong>${escapeHtml(idTag)}${escapeHtml(ts)} · ${escapeHtml(orden.servicio)} · ${escapeHtml(orden.paciente)} [${escapeHtml(nivel)}]</strong><br>Fórmula: ${escapeHtml(meds)}${orden.justificacion ? `<br><em>Justificación médica: ${escapeHtml(orden.justificacion)}</em>` : ""}`;
+      return entry;
+    }
+
+    async function loadDghOrders() {
+      try {
+        const res = await fetch("/api/dgh/ordenes?limit=25");
+        if (!res.ok) return;
+        const data = await res.json();
+        const ordenes = data.ordenes || [];
+        if (!ordenes.length) return;
+        const log = document.getElementById("dgh-log");
+        log.innerHTML = "";
+        for (const o of ordenes) {
+          log.appendChild(renderSignedOrderEntry(o));
+        }
+      } catch (_err) {
+        // Ignore transient startup error
+      }
+    }
+
+    async function recordSignedOrder(justificacion) {
+      const pac = document.getElementById("dgh-paciente").value;
+      const doc = document.getElementById("dgh-doc").value;
+      const srv = document.getElementById("dgh-servicio").value;
+      const med = document.getElementById("dgh-medico").value;
+      const res = await fetch("/api/dgh/ordenes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          paciente: pac,
+          documento: doc,
+          servicio: srv,
+          medico: med,
+          cums: state.cums.map(m => m.cum),
+          patient: getPatientPayload(),
+          prefer_dci: state.searchMode === "dci",
+          justificacion,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo firmar la orden en el servidor.");
+        return;
+      }
+      const log = document.getElementById("dgh-log");
+      if (log.textContent.includes("Ninguna orden firmada")) log.innerHTML = "";
+      log.prepend(renderSignedOrderEntry(data.orden));
+      showDghNotification({ nivel: "OK", total_alertas: 0, criticas: 0, notificaciones: [] }, "orden");
+    }
+
+    function askAiFromDgh() {
+      switchTab("chat");
+      activateChatThreadLayout();
+      if (state.cums.length) {
+        document.getElementById("chat-input-bottom").value = "Evalúa esta orden médica actual, sus alertas y dime qué acciones tomar.";
+        document.getElementById("chat-input-bottom").focus();
+      }
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function renderAnalysis(a) {
+      const bar = document.getElementById("alerts-bar");
+      const sum = document.getElementById("alerts-badges");
+      const list = document.getElementById("alerts-list");
+      const nMeds = a.medicamentos.length;
+
+      if (!nMeds) {
+        bar.classList.remove("visible");
+        sum.innerHTML = "";
+        list.innerHTML = "";
+        document.getElementById("dgh-status-pill").className = "status-pill ok";
+        document.getElementById("dgh-status-pill").textContent = "Gold conectado · 163k presentaciones";
+        return;
+      }
+
+      bar.classList.add("visible");
+      const badges = [`<span class="badge badge-ok">${nMeds} medicamento(s)</span>`];
+      if (a.alertas_alergias.length) badges.push(`<span class="badge badge-danger">${a.alertas_alergias.length} alergia(s)</span>`);
+      if (a.interacciones.length) badges.push(`<span class="badge badge-danger">${a.interacciones.length} interacción(es)</span>`);
+      if (a.duplicidades.length) badges.push(`<span class="badge badge-warn">${a.duplicidades.length} duplicidad(es)</span>`);
+      if (a.alertas_antecedentes.length) badges.push(`<span class="badge badge-warn">${a.alertas_antecedentes.length} antecedente(s)</span>`);
+      if (a.alertas_embarazo.length) badges.push(`<span class="badge badge-danger">${a.alertas_embarazo.length} embarazo</span>`);
+      if (a.alertas_geriatria.length) badges.push(`<span class="badge badge-warn">${a.alertas_geriatria.length} geriatría</span>`);
+      if (a.alertas_lactancia.length) badges.push(`<span class="badge badge-warn">${a.alertas_lactancia.length} lactancia</span>`);
+      sum.innerHTML = badges.join("");
+
+      const items = [];
+      for (const al of a.alertas_alergias) items.push(`<div class="alert-item danger"><strong>ALERGIA:</strong> ${escapeHtml(al.medicamento)} coincide con '${escapeHtml(al.alergia)}' (${escapeHtml(al.coincidencia)})</div>`);
+      for (const it of a.interacciones) items.push(`<div class="alert-item danger"><strong>INTERACCIÓN:</strong> ${escapeHtml(it.medicamento_a)} ↔ ${escapeHtml(it.medicamento_b)} — ${escapeHtml(it.efecto)} <em>${escapeHtml(it.recomendacion)}</em></div>`);
+      for (const e of a.alertas_embarazo) items.push(`<div class="alert-item danger"><strong>EMBARAZO:</strong> ${escapeHtml(e.medicamento)} — ${escapeHtml(e.teratogenia_cima)}</div>`);
+      for (const dp of a.duplicidades) items.push(`<div class="alert-item"><strong>DUPLICIDAD (${escapeHtml(dp.grupo_duplicidad)}):</strong> ${escapeHtml(dp.medicamento_a)} ↔ ${escapeHtml(dp.medicamento_b)} — ${escapeHtml(dp.recomendacion)}</div>`);
+      for (const ant of a.alertas_antecedentes) items.push(`<div class="alert-item"><strong>ANTECEDENTE (${escapeHtml(ant.antecedente)} · ${escapeHtml(ant.fuente)}):</strong> ${escapeHtml(ant.medicamento)} — ${escapeHtml(ant.detalle)}</div>`);
+      for (const lac of a.alertas_lactancia) items.push(`<div class="alert-item"><strong>LACTANCIA:</strong> ${escapeHtml(lac.medicamento)} — ${escapeHtml(lac.detalle)}</div>`);
+      for (const g of a.alertas_geriatria.slice(0, 5)) items.push(`<div class="alert-item"><strong>GERIATRÍA:</strong> ${escapeHtml(g.medicamento)} — ${escapeHtml(g.alerta)} → ${escapeHtml(g.recomendacion)}</div>`);
+      if (!items.length) items.push(`<div class="alert-item ok">Sin interacciones ni alertas críticas detectadas para el perfil actual.</div>`);
+      list.innerHTML = items.join("");
+    }
+
+    function buildCitationBubble(cite) {
+      const num = escapeHtml(cite.numero ?? cite.id ?? "");
+      const label = escapeHtml(`${cite.fuente || "Fuente"} — ${cite.medicamento || ""}`);
+      const cls = cite.url ? (cite.tipo === "fda" ? "cite-bubble fda" : "cite-bubble") : "cite-bubble local";
+      const icon = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><polyline points="7 7 17 7 17 17"/></svg>`;
+      if (cite.url) {
+        return `<a class="${cls}" href="${escapeHtml(cite.url)}" target="_blank" rel="noopener noreferrer" title="${label}"><span>${num}</span>${icon}</a>`;
+      }
+      return `<span class="cite-bubble local" title="${label}">${num}</span>`;
+    }
+
+    function renderMessageWithCitations(el, rawText, citations) {
+      const byId = new Map();
+      for (const c of (citations || [])) {
+        if (c.id) byId.set(String(c.id).toUpperCase(), c);
+      }
+      const escaped = escapeHtml(rawText || "");
+      el.innerHTML = escaped.replace(/\s*\[(C(?:\d+|#|\?|X)(?:\s*,\s*C?(?:\d+|#|\?|X))*)\]/gi, (match, group) => {
+        const bubbles = [];
+        for (const part of group.split(",")) {
+          const clean = part.trim().toUpperCase();
+          const cid = clean.startsWith("C") ? clean : `C${clean}`;
+          const found = byId.get(cid);
+          if (found) bubbles.push(buildCitationBubble(found));
+        }
+        return bubbles.length ? ` ${bubbles.join(" ")}` : "";
+      });
+    }
+
+    const QUOTE_COLLAPSE_CHARS = 150;
+    const CITATIONS_BOX_COLLAPSE_CHARS = 380;
+    const SOURCES_BOX_COLLAPSE_CHARS = 240;
+    const SOURCE_SUB_COLLAPSE_CHARS = 90;
+
+    function truncateWordBoundary(text, maxChars) {
+      const s = String(text ?? "");
+      if (s.length <= maxChars) return s;
+      const cut = s.slice(0, maxChars);
+      const sp = cut.lastIndexOf(" ");
+      return (sp > maxChars * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s,;:.]+$/, "");
+    }
+
+    function createExpandableQuote(text, maxChars) {
+      const bq = document.createElement("blockquote");
+      bq.className = "citation-quote";
+      const full = String(text ?? "");
+      if (full.length <= maxChars) {
+        bq.textContent = `"${full}"`;
+        return bq;
+      }
+      const shortTxt = truncateWordBoundary(full, maxChars);
+      const span = document.createElement("span");
+      span.textContent = `"${shortTxt}..."`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toggle-more-btn";
+      btn.textContent = "Ver más";
+      let expanded = false;
+      btn.addEventListener("click", () => {
+        expanded = !expanded;
+        span.textContent = expanded ? `"${full}"` : `"${shortTxt}..."`;
+        btn.textContent = expanded ? "Ver menos" : "Ver más";
+      });
+      bq.appendChild(span);
+      bq.appendChild(btn);
+      return bq;
+    }
+
+    function createExpandableSub(text, maxChars) {
+      const div = document.createElement("div");
+      div.className = "sub";
+      const full = String(text ?? "");
+      if (full.length <= maxChars) {
+        div.textContent = full;
+        return div;
+      }
+      const shortTxt = truncateWordBoundary(full, maxChars);
+      const span = document.createElement("span");
+      span.textContent = `${shortTxt}...`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toggle-more-btn";
+      btn.textContent = "Ver más";
+      let expanded = false;
+      btn.addEventListener("click", () => {
+        expanded = !expanded;
+        span.textContent = expanded ? full : `${shortTxt}...`;
+        btn.textContent = expanded ? "Ver menos" : "Ver más";
+      });
+      div.appendChild(span);
+      div.appendChild(btn);
+      return div;
+    }
+
+    function renderCitationsBlock(citations) {
+      if (!citations || !citations.length) return null;
+      const totalChars = citations.reduce((acc, c) => acc + String(c.cita || "").length, 0);
+      const shouldCollapse = totalChars > CITATIONS_BOX_COLLAPSE_CHARS;
+
+      const box = document.createElement(shouldCollapse ? "details" : "div");
+      box.className = `citations-box${shouldCollapse ? " collapsible-panel" : ""}`;
+
+      if (shouldCollapse) {
+        const summary = document.createElement("summary");
+        summary.className = "citations-title";
+        summary.style.marginBottom = "0";
+        const label = document.createElement("span");
+        label.textContent = `Citas textuales verificadas (${citations.length})`;
+        const hint = document.createElement("span");
+        hint.className = "summary-hint";
+        summary.appendChild(label);
+        summary.appendChild(hint);
+        box.appendChild(summary);
+      } else {
+        const title = document.createElement("div");
+        title.className = "citations-title";
+        title.textContent = `Citas textuales verificadas (${citations.length})`;
+        box.appendChild(title);
+      }
+
+      const list = document.createElement("div");
+      list.className = "citations-list";
+      for (const c of citations) {
+        const item = document.createElement("div");
+        item.className = `citation-item ${c.tipo === "fda" ? "fda" : ""}`;
+
+        const head = document.createElement("div");
+        head.className = "citation-head";
+        head.textContent = `[${c.id}] ${c.fuente} · ${c.categoria} · ${c.medicamento}`;
+        item.appendChild(head);
+
+        const row = document.createElement("div");
+        row.className = "citation-quote-row";
+        row.appendChild(createExpandableQuote(c.cita, QUOTE_COLLAPSE_CHARS));
+        const bubbleWrap = document.createElement("span");
+        bubbleWrap.innerHTML = buildCitationBubble(c);
+        while (bubbleWrap.firstChild) row.appendChild(bubbleWrap.firstChild);
+        item.appendChild(row);
+        list.appendChild(item);
+      }
+      box.appendChild(list);
+      return box;
+    }
+
+    function renderSourcesBar(sources) {
+      if (!sources || !sources.length) return null;
+      const totalChars = sources.reduce(
+        (acc, s) => acc + String(s.titulo || "").length + String(s.composicion || "").length + String(s.registrosanitario || "").length,
+        0
+      );
+      const shouldCollapse = totalChars > SOURCES_BOX_COLLAPSE_CHARS;
+
+      const box = document.createElement(shouldCollapse ? "details" : "div");
+      box.className = `sources-box${shouldCollapse ? " collapsible-panel" : ""}`;
+
+      if (shouldCollapse) {
+        const summary = document.createElement("summary");
+        summary.className = "sources-title";
+        summary.style.marginBottom = "0";
+        const label = document.createElement("span");
+        label.textContent = `Fuentes y fichas verificadas (${sources.length})`;
+        const hint = document.createElement("span");
+        hint.className = "summary-hint";
+        summary.appendChild(label);
+        summary.appendChild(hint);
+        box.appendChild(summary);
+      } else {
+        const title = document.createElement("div");
+        title.className = "sources-title";
+        title.textContent = `Fuentes y fichas verificadas (${sources.length})`;
+        box.appendChild(title);
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "sources-grid";
+      for (const s of sources) {
+        const card = document.createElement("div");
+        card.className = "source-card";
+        const strong = document.createElement("strong");
+        strong.textContent = s.titulo || "";
+        card.appendChild(strong);
+        const subText = `CUM ${s.cum || ""} · ATC ${s.atc || "N/A"}${s.registrosanitario ? ` · ${s.registrosanitario}` : ""}${s.composicion ? ` · ${s.composicion}` : ""}`;
+        card.appendChild(createExpandableSub(subText, SOURCE_SUB_COLLAPSE_CHARS));
+        const links = document.createElement("div");
+        links.className = "source-links";
+        links.innerHTML = buildLinkPills(s);
+        card.appendChild(links);
+        grid.appendChild(card);
+      }
+      box.appendChild(grid);
+      return box;
+    }
+
+    function toggleSidebar() {
+      document.body.classList.toggle("sidebar-collapsed");
+    }
+
+    function handleHeroKeydown(ev) {
+      if (ev.key === "Enter" && !ev.shiftKey) {
+        ev.preventDefault();
+        sendChat(ev, "hero");
+      }
+    }
+
+    function appendMentionedBar(items) {
+      if (!items || !items.length) return;
+      const names = items.map(i => i.label).join(", ");
+      appendMessage("meta", `Mencionado en consulta (para formular usa Dinámica Gerencial): ${names}`);
+    }
+
+    function activateChatThreadLayout() {
+      document.getElementById("hero-wrap").classList.add("hidden");
+      document.getElementById("bottom-composer-bar").classList.add("visible");
+      document.body.classList.add("chat-started");
+    }
+
+    function renderPresentationSuggestions(info) {
+      if (!info || info.mode !== "multiple" || !info.options || !info.options.length) return null;
+      const box = document.createElement("div");
+      box.className = "pres-suggest-box";
+
+      const title = document.createElement("div");
+      title.className = "pres-suggest-title";
+      title.textContent = `Seleccionar presentación (${info.total} disponibles)`;
+      box.appendChild(title);
+
+      const list = document.createElement("div");
+      list.className = "pres-suggest-list";
+      for (const opt of info.options) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pres-suggest-chip";
+        btn.textContent = opt.label || `${opt.formafarmaceutica} · ${opt.viaadministracion}`;
+        btn.addEventListener("click", () => {
+          const msg = `Dame información de la presentación específica: ${opt.principioactivo || info.principioactivo} (${btn.textContent})`;
+          sendChat(null, "bottom", { messageOverride: msg, selectedCum: opt.cum });
+        });
+        list.appendChild(btn);
+      }
+      box.appendChild(list);
+      return box;
+    }
+
+    async function sendChat(ev, source, opts) {
+      if (ev) ev.preventDefault();
+      const input = document.getElementById(source === "hero" ? "chat-input-hero" : "chat-input-bottom");
+      const btn = document.getElementById("send-btn-bottom");
+      const message = (opts && opts.messageOverride) ? String(opts.messageOverride).trim() : input.value.trim();
+      if (!message) return;
+
+      if (!(opts && opts.messageOverride)) input.value = "";
+      activateChatThreadLayout();
+      appendMessage("user", message);
+      btn.disabled = true;
+
+      let botWrap = null;
+      let botBubble = null;
+
+      try {
+        const reqBody = {
+          message,
+          history: state.history,
+          cums: state.cums.map(m => m.cum),
+          patient: getPatientPayload(),
+          mode: state.mode,
+          use_ai: state.useAi,
+          prefer_dci: state.searchMode === "dci",
+        };
+        if (opts && opts.selectedCum) {
+          reqBody.selected_cum = String(opts.selectedCum);
+        }
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(reqBody),
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let assistantText = "";
+        let currentCitations = [];
+        let currentPresentationsInfo = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            if (!part.startsWith("data: ")) continue;
+            const payload = JSON.parse(part.slice(6));
+
+            if (payload.type === "analysis") {
+              currentCitations = payload.citations || [];
+              currentPresentationsInfo = payload.presentations_info || null;
+              if (payload.auto_added) {
+                state.lastAnalysis = payload.analysis;
+                renderAnalysis(payload.analysis);
+                state.cums = payload.analysis.medicamentos.map((m, i) => ({
+                  cum: m.cum,
+                  producto: m.prefer_dci ? (m.principioactivo || m.producto) : m.producto,
+                  principioactivo: m.principioactivo,
+                  presentacion: m.formafarmaceutica ? `${m.formafarmaceutica} · ${m.viaadministracion}` : "",
+                  atc: m.atc,
+                  posologia: state.cums[i]?.posologia || "1 cada 12h",
+                }));
+                renderChips();
+                renderDghTable(payload.analysis);
+              }
+              if (payload.detected_items && payload.detected_items.length) {
+                appendMentionedBar(payload.detected_items);
+              } else if (payload.detected && payload.detected.length) {
+                appendMessage("meta", `Detectado en tu mensaje: ${payload.detected.join(", ")}`);
+              }
+              if (state.useAi) {
+                const created = appendMessage("bot", "Generando respuesta con MedGemma 4B...");
+                botWrap = created.wrap;
+                botBubble = created.bubble;
+              } else {
+                const msg = (payload.detected_items && payload.detected_items.length && !payload.auto_added)
+                  ? "Consulta evaluada con reglas Gold (la orden del paciente no fue modificada)."
+                  : "Consulta evaluada con reglas clínicas de Gold.";
+                const created = appendMessage("bot", msg);
+                botWrap = created.wrap;
+                botBubble = created.bubble;
+              }
+            } else if (payload.type === "token") {
+              if (!assistantText) botBubble.textContent = "";
+              assistantText += payload.text;
+              botBubble.textContent = assistantText;
+              scrollChat();
+            } else if (payload.type === "sources") {
+              const citations = payload.citations || currentCitations;
+              if (typeof payload.sanitized_text === "string" && payload.sanitized_text.length > 0) {
+                assistantText = payload.sanitized_text;
+              }
+              if (assistantText && botBubble) {
+                renderMessageWithCitations(botBubble, assistantText, citations);
+              }
+              const presEl = renderPresentationSuggestions(payload.presentations_info || currentPresentationsInfo);
+              if (presEl && botWrap) {
+                botWrap.appendChild(presEl);
+              }
+              const citeEl = renderCitationsBlock(citations);
+              if (citeEl && botWrap) {
+                botWrap.appendChild(citeEl);
+              }
+              const srcEl = renderSourcesBar(payload.sources);
+              if (srcEl && botWrap) {
+                botWrap.appendChild(srcEl);
+              }
+              scrollChat();
+            } else if (payload.type === "error") {
+              if (!botBubble) {
+                const created = appendMessage("bot", "");
+                botWrap = created.wrap;
+                botBubble = created.bubble;
+              }
+              botBubble.textContent = payload.error;
+            } else if (payload.type === "done") {
+              state.history.push({ role: "user", content: message });
+              if (assistantText) state.history.push({ role: "assistant", content: assistantText });
+            }
+          }
+        }
+      } catch (err) {
+        appendMessage("bot", `Error de conexión: ${err}`);
+      } finally {
+        btn.disabled = false;
+        document.getElementById("chat-input-bottom").focus();
+      }
+    }
+
+    function appendMessage(cls, text) {
+      const box = document.getElementById("chat-box");
+      const wrap = document.createElement("div");
+      wrap.className = `msg-wrap ${cls}`;
+      const bubble = document.createElement("div");
+      bubble.className = `msg ${cls}`;
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      box.appendChild(wrap);
+      scrollChat();
+      return { wrap, bubble };
+    }
+    function scrollChat() {
+      const scroller = document.getElementById("chat-scroll");
+      scroller.scrollTop = scroller.scrollHeight;
+    }
+
+    function resetAll() {
+      state.cums = [];
+      state.antecedentes = [];
+      state.alergias = [];
+      state.history = [];
+      document.getElementById("edad").value = "";
+      document.getElementById("embarazo").checked = false;
+      document.getElementById("lactancia").checked = false;
+      document.getElementById("chat-box").innerHTML = "";
+      document.getElementById("hero-wrap").classList.remove("hidden");
+      document.getElementById("bottom-composer-bar").classList.remove("visible");
+      document.body.classList.remove("chat-started");
+      switchTab("chat");
+      renderChips();
+      onClinicalChange("reinicio");
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    async function loadCases() {
+      const res = await fetch("/api/cases");
+      const data = await res.json();
+      casesCache = data.cases || {};
+      const box = document.getElementById("cases-presets");
+      box.innerHTML = Object.keys(casesCache).map((name) =>
+        `<button class="recent-btn" data-case="${escapeHtml(name)}" onclick="applyCaseByName(this.dataset.case)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+          <span>${escapeHtml(name)}</span>
+        </button>`
+      ).join("");
+    }
+
+    async function applyCaseByName(name) {
+      const c = casesCache[name];
+      if (!c) return;
+      document.getElementById("edad").value = c.edad ?? "";
+      document.getElementById("embarazo").checked = !!c.embarazo;
+      document.getElementById("lactancia").checked = !!c.lactancia;
+      state.antecedentes = [...(c.antecedentes || [])];
+      state.alergias = [...(c.alergias || [])];
+      state.cums = (c.cums || []).map(cum => ({ cum, producto: cum, posologia: "1 cada 12h" }));
+      renderChips();
+      await onClinicalChange("caso_rapido");
+      if (state.lastAnalysis) {
+        state.cums = state.lastAnalysis.medicamentos.map((m, i) => ({
+          cum: m.cum,
+          producto: m.prefer_dci ? (m.principioactivo || m.producto) : m.producto,
+          principioactivo: m.principioactivo,
+          presentacion: m.formafarmaceutica ? `${m.formafarmaceutica} · ${m.viaadministracion}` : "",
+          atc: m.atc,
+          posologia: state.cums[i]?.posologia || "1 cada 12h",
+        }));
+        renderChips();
+        updateNavBadge(state.lastDghReport);
+      }
+    }
+
+    async function runStarterCase(name) {
+      await applyCaseByName(name);
+      document.getElementById("chat-input-hero").value = "Analiza los medicamentos y alertas de este paciente.";
+    }
+
+    loadCases();
+    loadDghOrders();
+  </script>
+</body>
+</html>

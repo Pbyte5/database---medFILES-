@@ -1,0 +1,46 @@
+services:
+  med-data-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.data
+    container_name: med-data-api
+    environment:
+      DATA_API_HOST: "0.0.0.0"
+      DATA_API_PORT: "8001"
+      DATA_API_KEY: "${DATA_API_KEY:-}"
+      GOLD_DIR: "/app/data/gold"
+      DGH_DB_PATH: "/app/data/dgh.sqlite3"
+    volumes:
+      - ./data/gold:/app/data/gold:ro
+      - dgh-data:/app/data
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  med-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.ai
+    container_name: med-web
+    environment:
+      WEB_HOST: "0.0.0.0"
+      WEB_PORT: "8000"
+      DATA_API_URL: "http://med-data-api:8001"
+      DATA_API_KEY: "${DATA_API_KEY:-}"
+      OLLAMA_URL: "${OLLAMA_URL:-http://host.docker.internal:11434/api/chat}"
+      MEDGEMMA_MODEL: "${MEDGEMMA_MODEL:-medgemma:4b}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      med-data-api:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  dgh-data:

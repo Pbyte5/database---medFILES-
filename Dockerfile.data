@@ -1,0 +1,24 @@
+# Servicio independiente de base de datos clinica (Gold Parquet + reglas deterministas).
+# No incluye ni depende de Ollama ni del servicio web/IA.
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir "pandas>=3.1.2" "pyarrow>=26.0.1"
+
+COPY pyproject.toml README.md ./
+COPY src/med/__init__.py src/med/config.py src/med/contracts.py ./src/med/
+COPY src/med/bronze/ ./src/med/bronze/
+COPY src/med/silver/ ./src/med/silver/
+COPY src/med/gold/ ./src/med/gold/
+COPY src/med/data_api/ ./src/med/data_api/
+COPY data/gold/ ./data/gold/
+
+ENV PYTHONPATH=/app/src
+ENV GOLD_DIR=/app/data/gold
+ENV DATA_API_HOST=0.0.0.0
+ENV DATA_API_PORT=8001
+
+EXPOSE 8001
+
+CMD ["python", "-m", "med.data_api.server"]

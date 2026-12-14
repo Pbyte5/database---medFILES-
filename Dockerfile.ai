@@ -1,0 +1,23 @@
+# Servicio independiente de IA + Web (MedGemma + interfaz).
+# Cero dependencias de pandas, pyarrow o archivos data/gold/ locales:
+# se conecta a med-data-api por HTTP via DATA_API_URL y a Ollama via OLLAMA_URL.
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY pyproject.toml README.md casos_prueba.json ./
+COPY src/med/config.py src/med/contracts.py ./src/med/
+COPY src/med/ai/__init__.py src/med/ai/medgemma_client.py ./src/med/ai/
+COPY src/med/data_api/__init__.py src/med/data_api/client.py ./src/med/data_api/
+COPY src/med/web/ ./src/med/web/
+
+ENV PYTHONPATH=/app/src
+ENV WEB_HOST=0.0.0.0
+ENV WEB_PORT=8000
+ENV DATA_API_URL=http://med-data-api:8001
+ENV OLLAMA_URL=http://host.docker.internal:11434/api/chat
+ENV MEDGEMMA_MODEL=medgemma:4b
+
+EXPOSE 8000
+
+CMD ["python", "-m", "med.web.app"]
